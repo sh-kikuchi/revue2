@@ -1,6 +1,6 @@
 <script setup>
 import "revuekitz/dist/style.css";
-import { PageTitle } from "revuekitz";
+import { PageTitle, LayoutWrapper } from "revuekitz";
 import SlotMachine from "@/components/local/games/slot/SlotMachine.vue";
 </script>
 <template>
@@ -8,7 +8,7 @@ import SlotMachine from "@/components/local/games/slot/SlotMachine.vue";
   <LayoutWrapper>
     <div id="convert" class="ma-3">
       <div class="mt-2 text-center"></div>
-      <div class="pa-3 mx-auto" max-width="800">
+      <div class="pa-3 mx-auto" style="max-width: 800px">
         <div style="background-color: white; padding: 10px">
           <SlotMachine />
         </div>

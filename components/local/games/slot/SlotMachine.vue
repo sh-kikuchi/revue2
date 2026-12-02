@@ -46,17 +46,31 @@ export default {
 </script>
 <style>
 .slot-frame {
-  width: 300px;
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
   border: 4px solid #fff;
   border-radius: 12px;
   margin: 16px auto;
   display: flex;
   justify-content: space-between;
+  gap: 8px;
 }
 
-.panel img {
-  width: 90px;
-  height: 90px;
+.slot-frame .panel {
+  flex: 1;
+  min-width: 0;
+  /* RevueComponents.vue のグローバルな section { margin; overflow-x: auto } を打ち消す */
+  margin: 0;
+  padding-bottom: 6px;
+  overflow: visible;
+}
+
+.slot-frame .panel img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
   margin-bottom: 4px;
 }
 
@@ -76,7 +90,8 @@ export default {
 .start-button,
 .reset-button {
   cursor: pointer;
-  width: 280px;
+  width: 100%;
+  max-width: 460px;
   height: 36px;
   background: #3498db;
   box-shadow: 0 4px 0 #2880b9;
