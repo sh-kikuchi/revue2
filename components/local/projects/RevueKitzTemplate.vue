@@ -102,6 +102,11 @@ const to = ref("/projects/revuekitz/components");
           <li>
             <NuxtLink :to="'/documents/revuekitz/208_tool_tip'" class="nuxt-link">ToolTip</NuxtLink>
           </li>
+          <li>
+            <NuxtLink :to="'/documents/revuekitz/209_code_snippet'" class="nuxt-link"
+              >CodeSnippet</NuxtLink
+            >
+          </li>
         </ul>
 
         <h4>Fields</h4>

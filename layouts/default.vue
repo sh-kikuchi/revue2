@@ -24,6 +24,7 @@ import {
 } from "@mdi/js";
 
 const mainRef = ref(null);
+const popupRef = ref(null);
 const nuxtApp = useNuxtApp();
 
 // ページの描画が終わったら main を先頭へ（#見出し だけの移動は除く）
@@ -37,6 +38,8 @@ const showNavBar = () => {
 
 const closeNavBar = () => {
   state.navBarVisible = false;
+  // NavBar は閉じても中身が残るので、サブメニューも明示的に閉じる
+  popupRef.value?.close();
 };
 
 const listItems = ref([
@@ -136,7 +139,7 @@ const state = reactive({
           />
         </nuxt-link>
       </div>
-      <Popup>
+      <Popup ref="popupRef">
         <template v-slot:popupBtn>
           <div class="andmore">&hellip;</div>
         </template>

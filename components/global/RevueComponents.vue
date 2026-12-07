@@ -18,6 +18,8 @@ import { ModalDialog } from "revuekitz";
 import { PageTitle } from "revuekitz";
 import { TabPanel } from "revuekitz";
 import { ToolTip } from "revuekitz";
+// revuekitz 本体に入るまではローカルの部品を使う
+import CodeSnippet from "@/components/global/CodeSnippet.vue";
 
 // fields(12)
 import { CheckBoxField } from "revuekitz";
@@ -146,6 +148,15 @@ const closeModal = () => {
 };
 
 /*=======Modal:end======*/
+
+/*======CodeSnippet:start=====*/
+const snippetCode = `.box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}`;
+const snippetLongText = "aB3$kL9#mN2@pQ7&rS5*tU1!vW8=xY4%zA6+bC0_dE".repeat(4);
+/*======CodeSnippet:end=====*/
 
 /*======DataTable:start=====*/
 const tableItems = ref([
@@ -312,6 +323,17 @@ const selectedEvent = ref(null);
           <div class="pa-2">TESTNAN</div>
         </template>
       </ToolTip>
+    </section>
+
+    <section v-if="props.component === 'CodeSnippet'">
+      <CodeSnippet lang="css" :code="snippetCode" />
+      <CodeSnippet :code="snippetLongText" wrap />
+      <CodeSnippet
+        lang="css"
+        :code="snippetCode"
+        headerStyle="background-color: #2d2d2d; color: #fff;"
+        :bodyStyle="{ backgroundColor: '#1e1e1e', color: '#d4d4d4' }"
+      />
     </section>
 
     <!-- ===== Fields ===== -->

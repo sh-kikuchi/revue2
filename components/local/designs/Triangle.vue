@@ -5,6 +5,7 @@ import { RangeField } from "revuekitz";
 import { GridColumn } from "revuekitz";
 import { GridRow } from "revuekitz";
 import { LayoutWrapper } from "revuekitz";
+import CodeSnippet from "@/components/global/CodeSnippet.vue";
 
 const state = reactive({
   border1: 100,
@@ -20,6 +21,16 @@ const bindBorder = computed(() => {
       transform: rotate(${state.rotate}deg);
     `;
 });
+const cssText = computed(
+  () => `.triangle {
+  width: 0;
+  height: 0;
+  border-left: ${state.border1}px solid transparent;
+  border-right: ${state.border2}px solid transparent;
+  border-bottom: ${state.border3}px solid darkslategray;
+  transform: rotate(${state.rotate}deg);
+}`
+);
 </script>
 <template>
   <LayoutWrapper>
@@ -27,12 +38,7 @@ const bindBorder = computed(() => {
       <GridColumn :lg_cols="6" :cols="6" :sm_cols="12">
         <h3>Triangle</h3>
         <div :style="bindBorder" class="triangle"></div>
-        <hr />
-        width: 0px; <br />
-        border: 1px solid transparent; <br />
-        border-left : {{ state.border1 }}px solid transparent;<br />
-        border-right : {{ state.border2 }}px solid transparent;<br />
-        border-bottom : {{ state.border3 }}px solid darkslategray;<br />
+        <CodeSnippet lang="css" :code="cssText" />
       </GridColumn>
       <GridColumn :lg_cols="6" :cols="6" :sm_cols="12" class="design-controls">
         <div class="design-control">

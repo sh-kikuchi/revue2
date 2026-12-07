@@ -5,94 +5,102 @@ import { LayoutWrapper } from "revuekitz";
 import { GridColumn } from "revuekitz";
 import { GridRow } from "revuekitz";
 
-const min = ref(0);
-const sec = ref(0);
+// NumberField は文字列を emit するので、使うときに数値へ変換する
 const workMin = ref(25);
 const shortRestMin = ref(5);
 const longRestMin = ref(10);
-const timerOn = ref(false);
-const timerObj = ref(null);
-const workTimeFlg = ref(true);
-const shortRestFlg = ref(false);
-const longRestFlg = ref(false);
-const Cycle = ref(0);
-const CycleSet = ref(0);
+const CycleSet = ref(0); // 0 のときは長休憩なし
 
-const count = () => {
-  if (sec.value <= 0 && min.value >= 1) {
-    min.value--;
-    sec.value = 59;
-  } else if (sec.value <= 0 && min.value <= 0) {
-    //complete();
-    change();
+/** @type {import('vue').Ref<'work' | 'short' | 'long'>} */
+const phase = ref("work");
+const workCount = ref(1); // 何ワーク目か (1 始まり)
+const timerOn = ref(false);
+/** 一時停止中のフェーズの残り時間。null はフェーズ開始前 (設定値をそのまま使う) */
+const pausedRemainingMs = ref(null);
+const remainingMs = ref(0);
+let endAt = 0;
+let timerId = null;
+
+const toMinutes = (value, fallback) => {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+};
+
+const phaseDurationMs = (p) => {
+  if (p === "work") return toMinutes(workMin.value, 25) * 60000;
+  if (p === "short") return toMinutes(shortRestMin.value, 5) * 60000;
+  return toMinutes(longRestMin.value, 10) * 60000;
+};
+
+// 長休憩（分）が 0 のときは長休憩なし (空欄・不正値は初期値扱い)
+const hasLongRest = () => {
+  const v = longRestMin.value;
+  return !(v !== "" && v !== null && Number(v) === 0);
+};
+
+const advancePhase = () => {
+  if (phase.value === "work") {
+    const n = Math.floor(Number(CycleSet.value));
+    const isLong = hasLongRest() && n > 0 && workCount.value % n === 0;
+    phase.value = isLong ? "long" : "short";
   } else {
-    sec.value--;
+    phase.value = "work";
+    workCount.value++;
   }
+};
+
+// 経過時間は Date.now() 基準で計算する。setInterval だけで数えると、
+// バックグラウンドタブでタイマーが間引かれたときに時間が遅れるため
+const tick = () => {
+  const now = Date.now();
+  while (endAt - now <= 0) {
+    advancePhase();
+    endAt += phaseDurationMs(phase.value);
+  }
+  remainingMs.value = endAt - now;
 };
 
 const start = () => {
-  if (workTimeFlg.value === true) {
-    min.value = workMin.value;
-  } else if (shortRestFlg.value === true) {
-    min.value = shortRestMin.value;
-  } else {
-    min.value = longRestMin.value;
-  }
-  sec.value = 0;
-  timerObj.value = setInterval(function () {
-    count();
-  }, 1000);
-  timerOn.value = true; //timerがONであることを状態として保持
+  const ms = pausedRemainingMs.value ?? phaseDurationMs(phase.value);
+  endAt = Date.now() + ms;
+  remainingMs.value = ms;
+  pausedRemainingMs.value = null;
+  clearInterval(timerId);
+  timerId = setInterval(tick, 250);
+  timerOn.value = true;
 };
 
 const stop = () => {
-  clearInterval(timerObj.value);
-  timerOn.value = false; //timerがOFFであることを状態として保持
+  clearInterval(timerId);
+  timerId = null;
+  pausedRemainingMs.value = Math.max(0, endAt - Date.now());
+  timerOn.value = false;
 };
 
-const complete = () => {
-  clearInterval(timerObj.value);
+const reset = () => {
+  clearInterval(timerId);
+  timerId = null;
+  timerOn.value = false;
+  pausedRemainingMs.value = null;
+  phase.value = "work";
+  workCount.value = 1;
 };
 
-const change = () => {
-  clearInterval(timerObj.value);
-
-  if (workTimeFlg.value === true) {
-    Cycle.value++;
-  }
-
-  //休憩フラグ
-  if (Cycle.value % CycleSet.value == 0 && workTimeFlg.value === true) {
-    workTimeFlg.value = false;
-    shortRestFlg.value = false;
-    longRestFlg.value = true;
-  } else if (Cycle.value % CycleSet.value != 0 && workTimeFlg.value === true) {
-    workTimeFlg.value = false;
-    shortRestFlg.value = true;
-    longRestFlg.value = false;
-  } else if (workTimeFlg.value === false) {
-    workTimeFlg.value = true;
-    shortRestFlg.value = false;
-    longRestFlg.value = false;
-  }
-
-  start();
-};
+onBeforeUnmount(() => clearInterval(timerId));
 
 const formatTime = computed(() => {
-  let timeStrings = [min.value.toString(), sec.value.toString()].map(function (str) {
-    if (str.length < 2) {
-      return "0" + str;
-    } else {
-      return str;
-    }
-  });
-  return timeStrings[0] + ":" + timeStrings[1];
+  const ms = timerOn.value
+    ? remainingMs.value
+    : pausedRemainingMs.value ?? phaseDurationMs(phase.value);
+  const totalSec = Math.ceil(ms / 1000);
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 });
 </script>
 <template>
   <LayoutWrapper>
-    <div class="text-center work-count">{{ Cycle }}ワーク目</div>
+    <div class="text-center work-count">{{ workCount }}ワーク目</div>
     <div id="timer">
       <GridRow>
         <GridColumn :lg_cols="6" :cols="6" :sm_cols="12">
@@ -102,8 +110,8 @@ const formatTime = computed(() => {
         </GridColumn>
         <GridColumn :lg_cols="6" :cols="6" :sm_cols="12">
           <div class="text-center status my-2">
-            <div v-if="shortRestFlg === true">小休憩中</div>
-            <div v-else-if="longRestFlg === true">休憩中</div>
+            <div v-if="phase === 'short'">小休憩中</div>
+            <div v-else-if="phase === 'long'">長休憩中</div>
             <div v-else>作業中</div>
           </div>
         </GridColumn>
@@ -123,26 +131,24 @@ const formatTime = computed(() => {
       <BasicButton type="button" :style="{ margin: '10px' }" v-if="timerOn" v-on:click="stop">
         Stop
       </BasicButton>
+      <BasicButton
+        type="button"
+        :style="{ margin: '10px' }"
+        v-if="!timerOn && (pausedRemainingMs !== null || phase !== 'work' || workCount > 1)"
+        v-on:click="reset"
+      >
+        Reset
+      </BasicButton>
     </div>
-    <div class="flex justify-center">
-      <div>
-        <div class="input-text">
-          <label>ワークタイム分</label>
-          <NumberField v-model="workMin" />
-        </div>
-        <div class="input-text">
-          <label>小休憩（分）</label>
-          <NumberField v-model="shortRestMin" />
-        </div>
-        <div class="input-text">
-          <label>長休憩（分）</label>
-          <NumberField v-model="longRestMin" />
-        </div>
-        <div class="input-text">
-          <label>長休憩までのワーク回数</label>
-          <NumberField v-model="CycleSet" />
-        </div>
-      </div>
+    <div class="settings">
+      <label for="pomodoro-work-min">ワークタイム（分）</label>
+      <NumberField id="pomodoro-work-min" v-model="workMin" :min="1" />
+      <label for="pomodoro-short-rest-min">小休憩（分）</label>
+      <NumberField id="pomodoro-short-rest-min" v-model="shortRestMin" :min="1" />
+      <label for="pomodoro-long-rest-min">長休憩（分）</label>
+      <NumberField id="pomodoro-long-rest-min" v-model="longRestMin" :min="0" />
+      <label for="pomodoro-cycle-set">長休憩までのワーク回数</label>
+      <NumberField id="pomodoro-cycle-set" v-model="CycleSet" :min="0" />
     </div>
   </LayoutWrapper>
 </template>
@@ -163,16 +169,22 @@ const formatTime = computed(() => {
 .status {
   font-size: 50px;
 }
-.input-area {
-  display: flex;
+.settings {
+  display: grid;
+  grid-template-columns: max-content 8em;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 10px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 10px 0 20px;
 }
-/*.input-text{
-display: flex;
-justify-content: center;
-padding-top: 5px;
-padding-bottom: 5px;
+.settings > label {
+  text-align: right;
 }
-.input-text>label{
-width: 200px;
-} */
+.settings :deep(input) {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: right;
+}
 </style>

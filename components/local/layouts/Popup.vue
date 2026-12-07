@@ -4,6 +4,10 @@ const visible = ref<boolean>(false);
 const togglePopup = () => {
   visible.value = !visible.value;
 };
+const close = () => {
+  visible.value = false;
+};
+defineExpose({ close });
 </script>
 <template>
   <div class="container">

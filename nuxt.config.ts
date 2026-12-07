@@ -5,7 +5,7 @@ export default {
   // 未設定時のフォールバック日付と同じ値を明示し、挙動を変えずに警告だけ消す
   compatibilityDate: "2025-07-15",
   // content/ の Markdown は modules/ox-content.ts (自動登録) で処理する
-  modules: ["@pinia/nuxt", "pinia-plugin-persistedstate/nuxt"],
+  modules: ["@pinia/nuxt", "pinia-plugin-persistedstate/nuxt", "@vite-pwa/nuxt"],
   css: ["@/assets/css/global.css", "@/assets/css/ox-content-dracula.css"],
   nitro: {
     prerender: {
@@ -13,18 +13,82 @@ export default {
       failOnError: false,
     },
   },
-  link: [
-    //{ rel: "icon", type: "image/png", href: "/favicon/favicon-16x16.png" }, // これを追記する
-    { hid: "icon", rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
-    {
-      hid: "apple-touch-icon",
-      rel: "apple-touch-icon",
-      sizes: "180x180",
-      href: "/apple-touch-icon.png",
+  // Nuxt 3/4 では head 要素は app.head に書く（トップレベルの link は無視される）
+  app: {
+    head: {
+      link: [
+        { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+        { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+        { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
+        { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
+      ],
+      meta: [{ name: "theme-color", content: "#b7ccdb" }],
     },
-    { hid: "icon32", rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
-    { hid: "icon16", rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
-  ],
+  },
+  pwa: {
+    // 新しい版をデプロイしたら、次に開いたときに自動で切り替える
+    registerType: "autoUpdate",
+    manifest: {
+      name: "Re:Vue",
+      short_name: "Re:Vue",
+      lang: "ja",
+      start_url: "/",
+      display: "standalone",
+      theme_color: "#b7ccdb",
+      background_color: "#ffffff",
+      icons: [
+        { src: "/pwa-192x192.png", sizes: "192x192", type: "image/png" },
+        { src: "/pwa-512x512.png", sizes: "512x512", type: "image/png" },
+        {
+          src: "/maskable-icon-512x512.png",
+          sizes: "512x512",
+          type: "image/png",
+          purpose: "maskable",
+        },
+      ],
+    },
+    generateSW: {
+      // JS/CSS とアプリのアイコンだけ事前にキャッシュする。
+      // HTML と画像は全ページ分だと重いので、開いたものだけ下の runtimeCaching で保存する
+      globPatterns: ["**/*.{js,css,ico,woff,woff2}", "pwa-*.png", "maskable-icon-*.png"],
+      // 一度も開いていないページをトップページで代用しない
+      navigateFallback: null,
+      runtimeCaching: [
+        {
+          // 開いたページを保存しておき、オフラインのときはそれを出す
+          urlPattern: ({ request }) => request.mode === "navigate",
+          handler: "NetworkFirst",
+          options: {
+            cacheName: "pages",
+            networkTimeoutSeconds: 3,
+            expiration: { maxEntries: 100 },
+          },
+        },
+        {
+          // ページ遷移時に読む Nuxt のデータ
+          urlPattern: /\/_payload\.json/,
+          handler: "NetworkFirst",
+          options: {
+            cacheName: "payloads",
+            networkTimeoutSeconds: 3,
+            expiration: { maxEntries: 100 },
+          },
+        },
+        {
+          // 画像はファイル名にハッシュが付くので、一度保存したらキャッシュを優先する
+          urlPattern: ({ request, sameOrigin }) => sameOrigin && request.destination === "image",
+          handler: "CacheFirst",
+          options: {
+            cacheName: "images",
+            expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 },
+          },
+        },
+      ],
+    },
+    client: {
+      installPrompt: false,
+    },
+  },
   vue: {
     config: {
       css: {

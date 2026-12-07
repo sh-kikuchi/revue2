@@ -3,6 +3,7 @@ import "revuekitz/dist/style.css";
 import { CheckBoxField, NumberField } from "revuekitz";
 import "revuekitz/dist/style.css";
 import { BasicButton } from "revuekitz";
+import CodeSnippet from "@/components/global/CodeSnippet.vue";
 
 const selected = ref([]);
 const halfWidthChar = ref(false);
@@ -83,8 +84,8 @@ const generate = () => {
         Generate
       </BasicButton>
     </div>
-    <div class="result-area">
-      {{ randomStringArea }}
+    <div v-if="randomStringArea" class="result-area">
+      <CodeSnippet :code="randomStringArea" wrap />
     </div>
   </div>
 </template>

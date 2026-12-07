@@ -2,6 +2,7 @@
   "name": "revue2",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
@@ -36,6 +37,7 @@
     "@types/d3": "^7.4.0",
     "@types/leaflet": "^1.9.22",
     "@types/node": "^24.0.12",
+    "@vite-pwa/nuxt": "^2.0.5",
     "rolldown": "1.2.15",
     "sass": "^1.56.1",
     "typescript": "^5.8.3",
