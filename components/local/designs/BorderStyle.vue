@@ -5,6 +5,7 @@ import { SelectField } from "revuekitz";
 import { GridColumn } from "revuekitz";
 import { GridRow } from "revuekitz";
 import { LayoutWrapper } from "revuekitz";
+import CodeSnippet from "@/components/global/CodeSnippet.vue";
 
 const selectItems = ref([
   { text: "none", value: "none" },
@@ -29,6 +30,12 @@ const state = reactive({
 const borderStyle = computed(() => {
   return ` border-style: ${state.borderTop} ${state.borderRight} ${state.borderBottom} ${state.borderLeft};`;
 });
+const cssText = computed(
+  () => `.border-line {
+  border-width: 5px;
+  border-style: ${state.borderTop} ${state.borderRight} ${state.borderBottom} ${state.borderLeft};
+}`
+);
 </script>
 <template>
   <LayoutWrapper>
@@ -38,10 +45,7 @@ const borderStyle = computed(() => {
         <div class="outer-border">
           <div class="border-line" :style="borderStyle"></div>
         </div>
-        <div class="mb-2">
-          border-style: {{ state.borderTop }} {{ state.borderRight }} {{ state.borderBottom }}
-          {{ state.borderLeft }};
-        </div>
+        <CodeSnippet lang="css" :code="cssText" />
       </GridColumn>
       <GridColumn :lg_cols="6" :cols="6" :sm_cols="12" class="design-controls">
         <div class="design-control">

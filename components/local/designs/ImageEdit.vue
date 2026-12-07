@@ -11,6 +11,7 @@ import {
   GridRow,
   LayoutWrapper,
 } from "revuekitz";
+import CodeSnippet from "@/components/global/CodeSnippet.vue";
 
 /* ====== ブレンドモード選択 ====== */
 const selectItems = ref([
@@ -79,6 +80,26 @@ const backgroundBlend = computed(() => {
                   blur(${state.blur}px) 
                   drop-shadow(${state.shadowX}px ${state.shadowY}px ${state.shadowBlur}px ${state.shadowColor});`;
 });
+
+/* ====== コピー用 CSS ====== */
+// 選択した画像の URL は blob: なので、貼り付け先で差し替えるプレースホルダにする
+const cssText = computed(
+  () => `.image {
+  background-image: url("your-image.png");
+  background-color: ${state.imgColor};
+  background-blend-mode: ${state.blendMode};
+  filter: brightness(${state.brightness}%)
+    saturate(${state.saturate}%)
+    contrast(${state.contrast}%)
+    hue-rotate(${state.hue}deg)
+    grayscale(${state.grayscale}%)
+    sepia(${state.sepia}%)
+    invert(${state.invert}%)
+    opacity(${state.opacity}%)
+    blur(${state.blur}px)
+    drop-shadow(${state.shadowX}px ${state.shadowY}px ${state.shadowBlur}px ${state.shadowColor});
+}`
+);
 </script>
 
 <template>
@@ -93,6 +114,7 @@ const backgroundBlend = computed(() => {
             <FileField v-model="fileData">ファイル選択</FileField>
           </div>
           <div class="blend-mode-area mx-auto" :style="backgroundBlend"></div>
+          <CodeSnippet lang="css" :code="cssText" />
         </div>
       </GridColumn>
 

@@ -5,6 +5,7 @@ import { RangeField } from "revuekitz";
 import { GridColumn } from "revuekitz";
 import { GridRow } from "revuekitz";
 import { LayoutWrapper } from "revuekitz";
+import CodeSnippet from "@/components/global/CodeSnippet.vue";
 
 const state = reactive({
   top: 0,
@@ -14,6 +15,19 @@ const state = reactive({
 const bindPosition = computed(() => {
   return `top: ${state.top}px;left: ${state.left}px;`;
 });
+const cssText = computed(
+  () => `/* 大きい正方形 */
+.position-parent {
+  position: relative;
+}
+
+/* 小さい正方形 */
+.position-child {
+  position: absolute;
+  top: ${state.top}px;
+  left: ${state.left}px;
+}`
+);
 </script>
 <template>
   <LayoutWrapper>
@@ -23,14 +37,7 @@ const bindPosition = computed(() => {
         <div class="position-parent">
           <div :style="bindPosition" class="position-child"></div>
         </div>
-        <div>
-          <div>
-            ▼ 大きい正方形のCSS <br />position: relative;<br />
-            ▼ 小さい正方形のCSS position:absolute;<br />
-            top : {{ state.top }}px<br />
-            left: {{ state.left }}px <br />
-          </div>
-        </div>
+        <CodeSnippet lang="css" :code="cssText" />
       </GridColumn>
       <GridColumn :lg_cols="6" :cols="6" :sm_cols="12" class="design-controls">
         <div class="design-control">

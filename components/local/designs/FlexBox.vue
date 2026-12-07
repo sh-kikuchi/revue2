@@ -5,6 +5,7 @@ import { RadioField } from "revuekitz";
 import { GridColumn } from "revuekitz";
 import { GridRow } from "revuekitz";
 import { LayoutWrapper } from "revuekitz";
+import CodeSnippet from "@/components/global/CodeSnippet.vue";
 
 const display = ref(["block", "flex"]);
 const juctifyContent = ref(["center", "space-between", "space-around"]);
@@ -18,6 +19,18 @@ const state = reactive({
 const bindDisplay = computed(() => {
   return `display: ${state.display}; justify-content: ${state.flex}; align-items:  ${state.flex2}`;
 });
+// block のときは justify-content / align-items が効かないので出さない
+const cssText = computed(() =>
+  state.display === "flex"
+    ? `.flex-parent {
+  display: flex;
+  justify-content: ${state.flex};
+  align-items: ${state.flex2};
+}`
+    : `.flex-parent {
+  display: block;
+}`
+);
 </script>
 <template>
   <LayoutWrapper>
@@ -32,11 +45,7 @@ const bindDisplay = computed(() => {
           </div>
         </div>
 
-        <div class="mt-2 mb-2">
-          display: {{ state.display }}; <br />
-          justify-content: {{ state.flex }}; <br />
-          align-items: {{ state.flex2 }}; <br />
-        </div>
+        <CodeSnippet lang="css" :code="cssText" />
       </GridColumn>
       <GridColumn :lg_cols="6" :cols="6" :sm_cols="12" class="design-controls design-controls--radio">
         <div class="design-control design-control--top">
