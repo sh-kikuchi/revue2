@@ -38,7 +38,8 @@ onBeforeUnmount(() => observer?.disconnect());
 <template>
   <LayoutWrapper>
     <section ref="root" class="mx-auto background mt-3 mb-3 about-lp">
-      <CardFlame width="100%" height="100%" class="pa-0">
+      <!-- CardFlame の padding: 10px はクラスでは並び順しだいで打ち消せないので、style で直接 0 にする -->
+      <CardFlame width="100%" height="100%" style="padding: 0">
         <FirstView />
         <About />
         <Contents />
@@ -59,9 +60,6 @@ onBeforeUnmount(() => observer?.disconnect());
 }
 .mb-3 {
   margin-bottom: 15px;
-}
-.pa-0 {
-  padding: 0;
 }
 </style>
 <style>
