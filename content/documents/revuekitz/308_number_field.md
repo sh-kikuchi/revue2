@@ -3,7 +3,7 @@ title: 【revuekitz】NumberField
 description:
 category: vue
 createdAt: 2024-07-02
-updatedAt: 2026-10-10
+updatedAt: 2026-12-08
 sortNumber: 308
 path: "/documents/revuekitz/308_number_field"
 ---
@@ -31,7 +31,7 @@ path: "/documents/revuekitz/308_number_field"
 - `style` (string): 数値入力フィールドに適用されるインラインスタイル
 - `styleReset` (boolean): スタイルをリセットするかどうかを示すフラグ
 - `name` (string): 数値入力フィールドのHTML要素のname属性
-- `modelValue` (number): 数値入力フィールドの初期値
+- `modelValue` (number | `''`, default: `0`): 数値入力フィールドの値。空欄を表すときは`''`を指定します
 - `min` (string|number): 数値入力フィールドで許容される最小値
 - `max` (string|number): 数値入力フィールドで許容される最大値
 - `isDisabled` (boolean): 数値入力フィールドが無効化されているかどうかを示すフラグ
@@ -39,7 +39,7 @@ path: "/documents/revuekitz/308_number_field"
 - `isRequired` (boolean, default: false): 数値入力フィールドを入力必須にするかどうかを示すフラグ
 
 ### 【emit】
-- `update:modelValue`: 数値が変更されたときに発行されるイベント
+- `update:modelValue` (value: number | `''`): 入力するたびに発行されるイベント。数値を送り、空欄にしたときは`''`を送ります
 
 ### 【computed】
 - `bindingClass`: `styleReset`が `true` の場合は `props.class` を返し、それ以外の場合は `revuekitz-number-field ${props.class}` をクラス名として返す

@@ -21,6 +21,13 @@ export default {
         { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
         { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
         { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
+        // ページタイトル（PageTitle）用のフォント。全ページで使うので head で読み込む
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Rock+Salt&display=swap",
+        },
       ],
       meta: [{ name: "theme-color", content: "#b7ccdb" }],
     },

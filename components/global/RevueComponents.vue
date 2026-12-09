@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, onBeforeUnmount } from "vue";
 import { mdiInformationOutline } from "@mdi/js";
 import { mdiAccount } from "@mdi/js";
 import "revuekitz/dist/style.css";
@@ -18,8 +18,7 @@ import { ModalDialog } from "revuekitz";
 import { PageTitle } from "revuekitz";
 import { TabPanel } from "revuekitz";
 import { ToolTip } from "revuekitz";
-// revuekitz 本体に入るまではローカルの部品を使う
-import CodeSnippet from "@/components/global/CodeSnippet.vue";
+import { CodeSnippet } from "revuekitz";
 
 // fields(12)
 import { CheckBoxField } from "revuekitz";
@@ -57,8 +56,10 @@ import { PaginateList } from "revuekitz";
 import { TreeList } from "revuekitz";
 import { ToDoList } from "revuekitz";
 
-// tables(1)
+// tables(2)
 import { DataTable } from "revuekitz";
+import { EditableTable } from "revuekitz";
+import type { EditableTableColumn, EditableTableRow } from "revuekitz";
 
 // calendars(1)
 import { EventCalendar } from "revuekitz";
@@ -69,10 +70,7 @@ const props = defineProps<{
 }>();
 
 /* ======interface====== */
-interface File extends Blob {
-  readonly name: string;
-}
-
+// File はブラウザ標準の型を使う（独自に定義すると FileDnd / FileField の File[] と合わなくなる）
 interface Item {
   id: number;
   name_en: string;
@@ -149,6 +147,20 @@ const closeModal = () => {
 
 /*=======Modal:end======*/
 
+/*======LoadingLoader:start=====*/
+// ボタンで意図的に表示する（読み込み中のふりを 2 秒だけする）
+const isLoading = ref(false);
+let loadingTimer: ReturnType<typeof setTimeout> | undefined;
+
+const showLoading = () => {
+  isLoading.value = true;
+  clearTimeout(loadingTimer);
+  loadingTimer = setTimeout(() => (isLoading.value = false), 2000);
+};
+
+onBeforeUnmount(() => clearTimeout(loadingTimer));
+/*======LoadingLoader:end=====*/
+
 /*======CodeSnippet:start=====*/
 const snippetCode = `.box {
   display: flex;
@@ -168,6 +180,19 @@ const tableItems = ref([
 ]);
 
 const targetData = ref([]);
+
+/*======EditableTable:start=====*/
+const editableColumns: EditableTableColumn[] = [
+  { key: "name", label: "Name" },
+  { key: "age", label: "Age", type: "number" },
+  { key: "birthday", label: "Birthday", type: "date" },
+  { key: "memo", label: "Memo", type: "textarea" },
+];
+const editableRows = ref<EditableTableRow[]>([
+  { id: 1, name: "Alice", age: 20, birthday: "2006-04-01", memo: "" },
+  { id: 2, name: "Bob", age: 25, birthday: "2001-10-15", memo: "Team leader" },
+]);
+/*======EditableTable:end=====*/
 
 /*======EventCalendar:start=====*/
 const events = [
@@ -270,9 +295,17 @@ const selectedEvent = ref(null);
       <CustomMessage message="Errorメッセージ" mode="error" />
     </section>
     <section v-if="props.component === 'LoadingLoader'">
+      <!-- show を省略: ページの読み込みが終わるまで表示 -->
       <LoadingLoader>
         <div class="loading_text">LoadingLoader</div>
       </LoadingLoader>
+      <!-- show を指定: ボタンを押すと 2 秒間表示 -->
+      <LoadingLoader :show="isLoading">
+        <div class="loading_text">LoadingLoader</div>
+      </LoadingLoader>
+      <button type="button" :disabled="isLoading" @click="showLoading">
+        Loading を表示（2秒）
+      </button>
     </section>
 
     <section v-if="props.component === 'ModalDialog'">
@@ -702,6 +735,17 @@ const selectedEvent = ref(null);
         steps="5"
       />
       <div>{{ targetData }}</div>
+    </section>
+
+    <section v-if="props.component === 'EditableTable'">
+      <EditableTable
+        id="editableTableId"
+        class="editable-table-class"
+        :styleReset="false"
+        :columns="editableColumns"
+        v-model="editableRows"
+      />
+      <pre>{{ editableRows }}</pre>
     </section>
 
     <!-- ===== Calendars ===== -->

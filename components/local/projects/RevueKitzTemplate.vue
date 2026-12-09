@@ -262,6 +262,11 @@ const to = ref("/projects/revuekitz/components");
               >DataTable</NuxtLink
             >
           </li>
+          <li>
+            <NuxtLink :to="'/documents/revuekitz/702_editable_table'" class="nuxt-link"
+              >EditableTable</NuxtLink
+            >
+          </li>
         </ul>
 
         <h4>Calendar</h4>

@@ -5,7 +5,7 @@ import { SelectField } from "revuekitz";
 import { GridColumn } from "revuekitz";
 import { GridRow } from "revuekitz";
 import { LayoutWrapper } from "revuekitz";
-import CodeSnippet from "@/components/global/CodeSnippet.vue";
+import { CodeSnippet } from "revuekitz";
 
 const selectItems = ref([
   { text: "none", value: "none" },
