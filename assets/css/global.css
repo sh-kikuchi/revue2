@@ -2,6 +2,12 @@ html body {
   margin: 0;
 }
 
+/* ページタイトル（revuekitz の PageTitle）は全ページ Rock Salt にそろえる。
+   フォントは nuxt.config.ts の app.head で読み込んでいる */
+.revuekitz-title {
+  font-family: "Rock Salt", cursive;
+}
+
 /* position */
 .dp-block {
   display: block;

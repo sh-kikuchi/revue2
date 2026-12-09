@@ -3,7 +3,7 @@ import "revuekitz/dist/style.css";
 import { CheckBoxField, NumberField } from "revuekitz";
 import "revuekitz/dist/style.css";
 import { BasicButton } from "revuekitz";
-import CodeSnippet from "@/components/global/CodeSnippet.vue";
+import { CodeSnippet } from "revuekitz";
 
 const selected = ref([]);
 const halfWidthChar = ref(false);

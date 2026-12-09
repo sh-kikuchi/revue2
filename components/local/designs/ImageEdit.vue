@@ -11,7 +11,7 @@ import {
   GridRow,
   LayoutWrapper,
 } from "revuekitz";
-import CodeSnippet from "@/components/global/CodeSnippet.vue";
+import { CodeSnippet } from "revuekitz";
 
 /* ====== ブレンドモード選択 ====== */
 const selectItems = ref([

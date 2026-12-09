@@ -7185,7 +7185,7 @@ __metadata:
     pinia-plugin-persistedstate: "npm:^4.7.1"
     prism: "npm:^1.0.0"
     prismjs: "npm:^1.29.0"
-    revuekitz: "npm:^1.3.17"
+    revuekitz: "npm:^1.5.0"
     rolldown: "npm:1.2.15"
     sass: "npm:^1.56.1"
     three: "npm:^0.173.0"
@@ -7197,15 +7197,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"revuekitz@npm:^1.3.17":
-  version: 1.4.4
-  resolution: "revuekitz@npm:1.4.4"
+"revuekitz@npm:^1.5.0":
+  version: 1.5.0
+  resolution: "revuekitz@npm:1.5.0"
   dependencies:
     "@jamescoyle/vue-icon": "npm:^0.1.2"
     "@mdi/js": "npm:^7.4.47"
     "@rollup/plugin-commonjs": "npm:^29.0.3"
     vue: "npm:^3.5.40"
-  checksum: 10c0/a00539779aa17269986a9d7106b2d1577c8b498ebafbbb9e483b463751ae6a2d7ea2e552fa427ca2681d2cc49c76a0efaf5bd48ac9d2d176f8bcf44ae9230f7c
+  checksum: 10c0/b39c99276fd5295705a91bbb8b62894eaa9df798a78aaa20b30666e050355da16e08774eaea7b5cdfb9c5dda4e2cda577a29cbb706f74d91adb9bd4463005db6
   languageName: node
   linkType: hard
 

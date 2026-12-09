@@ -5,7 +5,7 @@ import { RadioField } from "revuekitz";
 import { GridColumn } from "revuekitz";
 import { GridRow } from "revuekitz";
 import { LayoutWrapper } from "revuekitz";
-import CodeSnippet from "@/components/global/CodeSnippet.vue";
+import { CodeSnippet } from "revuekitz";
 
 const display = ref(["block", "flex"]);
 const juctifyContent = ref(["center", "space-between", "space-around"]);

@@ -2,14 +2,14 @@
 title: 【revuekitz】CodeSnippet
 description:
 category: vue
-createdAt: 2026-12-06
-updatedAt: 2026-12-06
+createdAt: 2026-12-08
+updatedAt: 2026-12-08
 sortNumber: 209
 path: "/documents/revuekitz/209_code_snippet"
 ---
 
 <nuxt-content-wrapper>
- 
+
 ## ■ コンポーネントデモ(demo)
 <revue-components component="CodeSnippet"></revue-components>
 
@@ -18,58 +18,79 @@ path: "/documents/revuekitz/209_code_snippet"
 - CodeSnippet
 
 ### レベル (Atomic Design)
--  Molecules（分子）
+- Molecules（分子）
 
 ### カテゴリー（Category）
 - displays
 
+言語ラベルとコピーボタン付きで、コードを表示します。コピーボタンを押すと`code`の内容がクリップボードにコピーされ、1.5秒間チェックマークに変わります。
+
 ## ■ データ（Data）
 
-### 【reactive/ref】
-- `copied` (boolean): コピー直後かどうか。`true` の間はボタンがチェックマークになり、1.5秒後に `false` に戻る (Whether the code was just copied)
-
 ### 【props】
-- `code` (string, 必須): 表示・コピーするコード (The code to display and copy)
-- `lang` (string): ヘッダーに表示する言語名（例: `'css'`、`'js'`。デフォルト: `''`）(Language label shown in the header)
-- `wrap` (boolean): 長い行を折り返して表示する（デフォルト: `false`）(Wrap long lines instead of scrolling)
-- `headerStyle` (string | object): ヘッダー部分（言語名とコピーボタン）のスタイル。`color` を変えるとコピーボタンのマークの色も変わる (Inline style of the header)
-- `bodyStyle` (string | object): コード部分のスタイル (Inline style of the code area)
-- `style` / `class`: 一番外側の要素に付く（角丸・余白・幅など全体の枠に使う）(Applied to the root element)
+- `id` (string): ルート要素のID
+- `class` (string): ルート要素のクラス名
+- `style` (string | object): ルート要素のスタイル
+- `styleReset` (boolean): クラスをリセットするかどうか
+- `code` (string, 必須): 表示・コピーするコード
+- `lang` (string, default: `''`): ヘッダーに表示する言語名（大文字で表示されます）
+- `wrap` (boolean, default: `false`): 長い行を折り返すかどうか
+- `headerStyle` (string | object, default: `''`): ヘッダー部分のスタイル。`color`を指定すると、コピーボタンのマークの色も合わせて変わります
+- `bodyStyle` (string | object, default: `''`): コード部分のスタイル
 
-### 【methods】
-- `copy`: `navigator.clipboard.writeText` で `code` をクリップボードにコピーする。コピーできない環境（HTTP など）ではアラートを表示
+### 【emits】
+- `copied` (value: string): コピーに成功したとき。コピーした文字列を送ります
+- `error` (error: unknown): コピーに失敗したとき（ブラウザがクリップボードへのアクセスを許可しなかった場合など）
+
+### 【reactive/ref】
+- `copied` (boolean): コピー直後かどうか（ボタンのマークの切り替えに使用）
+
+### 【computed】
+- bindingClass: `props.class`, `props.styleReset`, `props.wrap` の値に基づいてクラス名を設定
+
+### 【注意】
+- クリップボードへのコピーは、HTTPS か `localhost` でのみ動作します（ブラウザの制限）。
 
 ## ■ 使用例（Usecase）
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
 import { CodeSnippet } from 'revuekitz'
-import 'revuekitz/dist/style.css' 
+import 'revuekitz/dist/style.css'
 
-const cssText = ref(`.box {
+const message = ref('')
+const cssCode = `.box {
   display: flex;
-  justify-content: center;
-}`)
+  gap: 8px;
+}`
 </script>
 
 <template>
-  <CodeSnippet lang="css" :code="cssText" />
-
-  <!-- 長い文字列は wrap で折り返す -->
-  <CodeSnippet code="aB3$kL9...（長い文字列）" wrap />
-
-  <!-- ヘッダーとコード部分のスタイルを変える -->
+  <!-- basic -->
   <CodeSnippet
-    lang="css"
-    :code="cssText"
-    headerStyle="background-color: #2d2d2d; color: #fff;"
-    :bodyStyle="{ backgroundColor: '#1e1e1e', color: '#d4d4d4' }"
+    lang="bash"
+    code="npm install revuekitz"
+    @copied="(value: string) => (message = `Copied: ${value}`)"
+    @error="() => (message = 'Copy failed')"
   />
+
+  <!-- multiple lines -->
+  <CodeSnippet lang="css" :code="cssCode" />
+
+  <!-- wrap long lines -->
+  <CodeSnippet lang="text" code="a-very-long-line-without-spaces..." wrap />
+
+  <!-- dark theme with headerStyle / bodyStyle -->
+  <CodeSnippet
+    lang="bash"
+    code="npm run dev"
+    :headerStyle="{ color: '#fff', backgroundColor: '#1e293b' }"
+    :bodyStyle="{ color: '#e2e8f0', backgroundColor: '#0f172a' }"
+  />
+
+  <p v-if="message">{{ message }}</p>
 </template>
 
 ```
-
-## ■ 補足（Notes）
-- クリップボードへのコピーは HTTPS または localhost でのみ動作します。
 
 </nuxt-content-wrapper>
