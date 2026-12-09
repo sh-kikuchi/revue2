@@ -51,7 +51,8 @@ import MyCarrers from "@/assets/json/about/mycareers.json";
   color: var(--about-accent);
 }
 
-.timeline-wrap :deep(td) {
+/* revuekitz の .revuekitz-data-table>table td と詳細度が同じだと並び順しだいで負けるので、table を足して強くする */
+.timeline-wrap :deep(table td) {
   padding: 14px 12px;
   border-bottom: 1px solid rgba(128, 116, 84, 0.2);
   font-size: 12px;
