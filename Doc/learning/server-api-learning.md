@@ -1,6 +1,6 @@
 # server/ 配下を自分で書くための学習メモ
 
-[ox-content-migration.md](ox-content-migration.md) で作った `server/api/content/*.get.ts` を、自分一人で書けるようになるためのメモ。
+[ox-content-migration.md](../guides/ox-content-migration.md) で作った `server/api/content/*.get.ts` を、自分一人で書けるようになるためのメモ。
 「何をソースに書けばよかったか」を、基本と応用に分けて整理している。
 
 対象のコード:
@@ -48,7 +48,7 @@ server ディレクトリのページの例をほぼ写して、`return` の中�
 | `defineNuxtModule`、`modules/` 直下の自動登録                   | Nuxt 公式「Module Author Guide」<br>https://nuxt.com/docs/guide/going-further/modules |
 | `nitro:init` フック、`rollup:reload` (dev 中の再ビルド)         | Nitro の内部の話でドキュメントはほぼない (後述)                                       |
 
-`#` から始まる名前については [ox-content-migration.md の 5-2](ox-content-migration.md#5-2-ビルド時にサーバーへ埋め込む) と「補足: `#` の意味」を参照。
+`#` から始まる名前については [ox-content-migration.md の 5-2](../guides/ox-content-migration.md#5-2-ビルド時にサーバーへ埋め込む) と「補足: `#` の意味」を参照。
 
 ---
 

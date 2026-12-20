@@ -157,7 +157,7 @@ yarn add @ox-content/napi github-slugger
 ## 5. ローカル Nuxt モジュールを書く (60 分)
 
 `modules/` 直下のファイルは Nuxt が自動で登録するので、`nuxt.config.ts` に書かなくてよい。
-完成形は [modules/ox-content.ts](../modules/ox-content.ts)。要点だけ書く。
+完成形は [modules/ox-content.ts](../../modules/ox-content.ts)。要点だけ書く。
 
 ### 5-1. 記事を読み込んで変換する
 
@@ -291,7 +291,7 @@ blocks: OxContentBlock[]
 ### 6-3. コードの配色
 
 Ox Content のハイライトは `var(--octc-syntax-token-keyword, #ff7b72)` のような CSS 変数で色が付く (既定は GitHub Dark 風)。
-変数を上書きすれば旧設定の `theme: 'dracula'` を再現できる → [assets/css/ox-content-dracula.css](../assets/css/ox-content-dracula.css)
+変数を上書きすれば旧設定の `theme: 'dracula'` を再現できる → [assets/css/ox-content-dracula.css](../../assets/css/ox-content-dracula.css)
 
 使われている変数は 10 個 (`background` / `foreground` / `keyword` / `function` / `punctuation` / `constant` / `string` / `comment` / `parameter` / `link`)。
 
@@ -323,7 +323,7 @@ const { data: page } = await useFetch("/api/content/page", {
 
 一覧 API は本文 (`blocks`) を除いて返す。payload が軽くなる。
 
-server/ 配下を書くための前提知識・参考ソース・もっと簡単な書き方は [server-api-learning.md](server-api-learning.md) にまとめた。
+server/ 配下を書くための前提知識・参考ソース・もっと簡単な書き方は [server-api-learning.md](../learning/server-api-learning.md) にまとめた。
 
 ---
 

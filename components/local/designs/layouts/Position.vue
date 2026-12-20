@@ -5,7 +5,7 @@ import { RangeField } from "revuekitz";
 import { GridColumn } from "revuekitz";
 import { GridRow } from "revuekitz";
 import { LayoutWrapper } from "revuekitz";
-import { CodeSnippet } from "revuekitz";
+import CodeSwitch from "@/components/local/designs/CodeSwitch.vue";
 
 const state = reactive({
   top: 0,
@@ -28,6 +28,13 @@ const cssText = computed(
   left: ${state.left}px;
 }`
 );
+
+// HTML は値で変わらないので普通の文字列でよい
+const htmlText = `<!-- 大きい正方形 -->
+<div class="position-parent">
+  <!-- 小さい正方形 -->
+  <div class="position-child"></div>
+</div>`;
 </script>
 <template>
   <LayoutWrapper>
@@ -37,7 +44,7 @@ const cssText = computed(
         <div class="position-parent">
           <div :style="bindPosition" class="position-child"></div>
         </div>
-        <CodeSnippet lang="css" :code="cssText" />
+        <CodeSwitch :css="cssText" :html="htmlText" />
       </GridColumn>
       <GridColumn :lg_cols="6" :cols="6" :sm_cols="12" class="design-controls">
         <div class="design-control">

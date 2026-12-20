@@ -5,7 +5,7 @@ import { RangeField } from "revuekitz";
 import { GridColumn } from "revuekitz";
 import { GridRow } from "revuekitz";
 import { LayoutWrapper } from "revuekitz";
-import { CodeSnippet } from "revuekitz";
+import CodeSwitch from "@/components/local/designs/CodeSwitch.vue";
 
 const state = reactive({
   red: 100,
@@ -21,9 +21,18 @@ const bindStyle = computed(() => {
 });
 const rgba = computed(() => `rgba(${state.red}, ${state.green}, ${state.blue}, ${state.opacity})`);
 const cssText = computed(
-  () => `color: ${rgba.value};
-background-color: ${rgba.value};`
+  () => `.circle {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  /* 文字色にも背景色にも同じ書き方で使える */
+  color: ${rgba.value};
+  background-color: ${rgba.value};
+}`
 );
+
+// HTML は値で変わらないので普通の文字列でよい
+const htmlText = `<div class="circle"></div>`;
 </script>
 <template>
   <LayoutWrapper>
@@ -31,7 +40,7 @@ background-color: ${rgba.value};`
       <GridColumn :lg_cols="6" :cols="6" :sm_cols="12">
         <h3>Color Palettes</h3>
         <div :style="bindStyle" class="circle"></div>
-        <CodeSnippet lang="css" :code="cssText" />
+        <CodeSwitch :css="cssText" :html="htmlText" />
       </GridColumn>
       <GridColumn :lg_cols="6" :cols="6" :sm_cols="12" class="design-controls">
         <div class="design-control">

@@ -5,7 +5,7 @@ import { RadioField } from "revuekitz";
 import { GridColumn } from "revuekitz";
 import { GridRow } from "revuekitz";
 import { LayoutWrapper } from "revuekitz";
-import { CodeSnippet } from "revuekitz";
+import CodeSwitch from "@/components/local/designs/CodeSwitch.vue";
 
 const display = ref(["block", "flex"]);
 const juctifyContent = ref(["center", "space-between", "space-around"]);
@@ -31,6 +31,13 @@ const cssText = computed(() =>
   display: block;
 }`
 );
+
+// HTML は値で変わらないので普通の文字列でよい
+const htmlText = `<div class="flex-parent">
+  <div class="flex-child"></div>
+  <div class="flex-child"></div>
+  <div class="flex-child"></div>
+</div>`;
 </script>
 <template>
   <LayoutWrapper>
@@ -45,7 +52,7 @@ const cssText = computed(() =>
           </div>
         </div>
 
-        <CodeSnippet lang="css" :code="cssText" />
+        <CodeSwitch :css="cssText" :html="htmlText" />
       </GridColumn>
       <GridColumn :lg_cols="6" :cols="6" :sm_cols="12" class="design-controls design-controls--radio">
         <div class="design-control design-control--top">

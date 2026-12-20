@@ -5,7 +5,7 @@ import { RangeField } from "revuekitz";
 import { GridColumn } from "revuekitz";
 import { GridRow } from "revuekitz";
 import { LayoutWrapper } from "revuekitz";
-import { CodeSnippet } from "revuekitz";
+import CodeSwitch from "@/components/local/designs/CodeSwitch.vue";
 
 const state = reactive({
   border1: 100,
@@ -31,6 +31,9 @@ const cssText = computed(
   transform: rotate(${state.rotate}deg);
 }`
 );
+
+// HTML は値で変わらないので普通の文字列でよい
+const htmlText = `<div class="triangle"></div>`;
 </script>
 <template>
   <LayoutWrapper>
@@ -38,7 +41,7 @@ const cssText = computed(
       <GridColumn :lg_cols="6" :cols="6" :sm_cols="12">
         <h3>Triangle</h3>
         <div :style="bindBorder" class="triangle"></div>
-        <CodeSnippet lang="css" :code="cssText" />
+        <CodeSwitch :css="cssText" :html="htmlText" />
       </GridColumn>
       <GridColumn :lg_cols="6" :cols="6" :sm_cols="12" class="design-controls">
         <div class="design-control">
