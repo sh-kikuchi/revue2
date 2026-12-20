@@ -1,72 +1,60 @@
-# Content v2 Minimal Starter
+# Re:Vue
 
-Look at the [Content documentation](https://content-v2.nuxtjs.org/) to learn more.
+Web の技術を作りながら覚えるための個人サイト。Nuxt 4 の静的サイトで、Netlify から配信している。
 
-## Setup
+- 学習用のツール (Designs、Converts、Sounds、Times、Walks など)
+- 自作の UI ライブラリ [revuekitz](https://www.npmjs.com/package/revuekitz) と ghostphp のドキュメント (`content/documents/`)
+- ホーム画面に入れられる PWA
 
-Make sure to install the dependencies:
+## はじめに
 
-```bash
-# yarn
-yarn install
-
-# npm
-npm install
-
-# pnpm
-pnpm install --shamefully-hoist
-```
-
-## Development Server
-
-Start the development server on http://localhost:3000
+Node 24 (`.node-version`) と corepack を使う。PC に入っている yarn 1 ではなく、必ず `corepack yarn` を使う。
 
 ```bash
-npm run dev
+corepack yarn install
+npm run dev        # http://localhost:3000
 ```
 
-## Production
+| やること | コマンド |
+| --- | --- |
+| 開発サーバー | `npm run dev` |
+| コミット前チェック (format / lint / 型) | `./node_modules/.bin/vp check --fix` |
+| 書き出し (Netlify と同じ) | `npm run generate` |
+| 書き出したものを手元で見る | `npm run preview` |
 
-Build the application for production:
+## 構成
 
-```bash
-npm run build
+```mermaid
+flowchart TD
+    layout["layouts/<br/>ヘッダー・ナビ・フッター"] --> page["pages/*.vue<br/>1 ファイル = 1 URL"]
+    page --> local["components/local/ページ名/<br/>そのページ専用の部品"]
+    page --> global["components/global/<br/>どのページでも使う部品"]
+    local --> logic["composables/ ・ store/ ・ utils/<br/>画面を持たない処理"]
+    page & local & global --> rk[["revuekitz<br/>自作の UI 部品ライブラリ"]]
+    page --> docs["content/documents/<br/>ドキュメント (Markdown)"]
 ```
 
-Locally preview production build:
+- UI はまず [revuekitz](https://www.npmjs.com/package/revuekitz) の部品で作る (使い方は `content/documents/revuekitz/`)
+- タブなどで中が分かれるページは、`components/local/<ページ>/<タブ>/` のように区切りごとにフォルダを分ける
+- 決まりごとの詳細と、置き場所の決め方は [Doc/constitution.md の「コンポーネントの構成」](Doc/constitution.md#3-コンポーネントの構成)
 
-```bash
-npm run preview
-```
+## 文書
 
-Checkout the [deployment documentation](https://v3.nuxtjs.org/docs/deployment) for more information.
+| 読む人 | ファイル |
+| --- | --- |
+| 全員 | [Doc/README.md](Doc/README.md) — 文書の目次と、課題の進め方 |
+| 作業する人 | [Doc/constitution.md](Doc/constitution.md) — 原則と規約 |
+| Claude Code | [CLAUDE.md](CLAUDE.md) — Claude が毎回読む入口 |
 
-## How markdown under `content/` is rendered
+## `content/` の Markdown の表示のしかた
 
-`content/` is processed by [Ox Content](https://github.com/ubugeeei-prod/ox-content) (`@ox-content/napi`) through the local module `modules/ox-content.ts` (auto-registered by Nuxt).
+`content/` は [Ox Content](https://github.com/ubugeeei-prod/ox-content) (`@ox-content/napi`) で HTML にしている。処理はローカルモジュール `modules/ox-content.ts` (Nuxt が自動で登録する)。
 
-- `content/` holds only `documents/` (project docs for revuekitz / ghostphp). The old blog articles and drafts were removed; they remain in git history.
-- At build time every `.md` file is converted to HTML and embedded into the server bundle as `#ox-content`. Nothing is cached on disk, so there is no `.data` folder anymore.
-- `pages/[...slug].vue` reads one document by `path` through `server/api/content/page`.
-- A document's URL is its frontmatter `path`, falling back to the file path. Keep `path` in sync with the filename — two files with the same `path` make one of them unreachable.
-- During `npm run dev`, editing a file under `content/` rebuilds the server bundle within a few seconds.
-- Code block colors are the Dracula palette defined as CSS variables in `assets/css/ox-content-dracula.css`.
+- `content/` は `documents/` (revuekitz / ghostphp のドキュメント) だけ。昔のブログ記事と下書きは消した (git の履歴には残っている)
+- ビルド時にすべての `.md` を HTML にし、サーバーのバンドルに `#ox-content` として埋め込む。ディスクにはキャッシュしないので、`.data` フォルダはもうない
+- `pages/[...slug].vue` が `server/api/content/page` から `path` で 1 件読む
+- 記事の URL は frontmatter の `path` (なければファイルのパス)。`path` はファイル名と合わせる。同じ `path` が 2 つあると片方が開けなくなる
+- `npm run dev` 中に `content/` のファイルを直すと、数秒でサーバーのバンドルが作り直される
+- コードブロックの色は Dracula の配色で、`assets/css/ox-content-dracula.css` に CSS 変数で書いてある
 
-## Troubleshooting
-
-### Netlify build fails with `[vite:asset] Could not load ... ENOENT` for a file that "exists"
-
-Windows (and macOS by default) filesystems are case-insensitive, so `okayama.jpg` and `okayama.JPG` are treated as the same file locally — an import with the "wrong" case still resolves fine and `git status` shows no diff. Netlify builds on Linux, which is case-sensitive, so the same import fails with `ENOENT` there even though the file is clearly present when you look locally.
-
-This has already bitten a few files under `assets/images/landscapes/prefectures/` (some were committed as `.JPG` while the code imports `.jpg`).
-
-If this happens again:
-
-1. Find the exact case git has on record: `git ls-files | grep -i <filename>`
-2. Compare it against the import statement's case in the `.vue`/`.ts` file.
-3. If they differ only in case, rename the tracked file via a two-step `git mv` (a direct case-only rename is a no-op on Windows/macOS):
-   ```bash
-   git mv Foo.JPG foo_tmp.JPG
-   git mv foo_tmp.JPG foo.jpg
-   ```
-4. To check the whole repo at once instead of waiting for the next failed build, compare every `@/assets/...` import against `git ls-files` for an exact case match.
+詳しい経緯は [Doc/guides/ox-content-migration.md](Doc/guides/ox-content-migration.md)、困ったときは [Doc/troubleshooting.md](Doc/troubleshooting.md)。
