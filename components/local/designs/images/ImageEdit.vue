@@ -11,7 +11,7 @@ import {
   GridRow,
   LayoutWrapper,
 } from "revuekitz";
-import { CodeSnippet } from "revuekitz";
+import CodeSwitch from "@/components/local/designs/CodeSwitch.vue";
 
 /* ====== ブレンドモード選択 ====== */
 const selectItems = ref([
@@ -100,6 +100,9 @@ const cssText = computed(
     drop-shadow(${state.shadowX}px ${state.shadowY}px ${state.shadowBlur}px ${state.shadowColor});
 }`
 );
+
+// HTML は値で変わらないので普通の文字列でよい
+const htmlText = `<div class="image"></div>`;
 </script>
 
 <template>
@@ -114,7 +117,7 @@ const cssText = computed(
             <FileField v-model="fileData">ファイル選択</FileField>
           </div>
           <div class="blend-mode-area mx-auto" :style="backgroundBlend"></div>
-          <CodeSnippet lang="css" :code="cssText" />
+          <CodeSwitch :css="cssText" :html="htmlText" />
         </div>
       </GridColumn>
 

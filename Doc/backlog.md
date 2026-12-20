@@ -78,7 +78,7 @@ section {
 `<section>` を使っている他のファイルは、今この margin が効いた状態で見た目ができている。直すと余白が変わるので、1 つずつ見て確認する。
 
 - `pages/index.vue`、`pages/labels.vue`、`pages/walks.vue`
-- `components/local/designs/ImageEdit.vue`
+- `components/local/designs/images/ImageEdit.vue`
 - `components/local/games/slot/SlotComponent.vue`
 - `components/local/projects/` (DigLiveTemplate / GhostPhpTemplate / ProjectCard / RevueKitzTemplate)
 - `components/local/sounds/` (CamelotConverter / MusicalScale / Sequencer)
