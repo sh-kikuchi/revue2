@@ -118,8 +118,8 @@ code {
   .edit-area,
   .markdown-area {
     display: block;
-    width: 100%; /* A4横幅 */
-
+    box-sizing: border-box; /* padding を含めて 100% に収める */
+    width: 100%;
     margin: 0 auto;
     resize: vertical;
     border: transparent;
@@ -133,23 +133,45 @@ code {
   }
 }
 
-/* hide in print */
+/* print / PDF */
+@page {
+  size: A4 portrait;
+  margin: 15mm;
+}
 @media print {
   header,
   footer,
   nav,
-  a,
   .page-title,
   .action-link,
-  .tabnav {
+  .revuekitz-tab-panel > ul {
     display: none !important;
-    padding: 0;
+  }
+  /* レイアウトの main は高さ固定でスクロールするため、全文が印刷されるよう解除する */
+  main {
+    height: auto !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+  .revuekitz-tab-panel > div {
+    border: none;
   }
   .markdown-area {
-    size: A4 portrait;
-    margin: 0mm;
-
-    margin: 0; /* マージンをなくす */
+    box-sizing: border-box;
+    width: auto !important;
+    height: auto !important;
+    margin: 0;
+    padding: 0 !important;
+    border-radius: 0;
+    background: none;
+    overflow-wrap: anywhere;
+  }
+  .markdown-area pre {
+    white-space: pre-wrap;
+  }
+  .markdown-area img,
+  .markdown-area table {
+    max-width: 100%;
   }
 }
 </style>
